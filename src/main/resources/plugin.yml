@@ -1,0 +1,30 @@
+name: Ekonomia
+version: 1.0.0
+main: pl.ekonomia.EkonomiaPlugin
+api-version: '26.3'
+description: Gotowka serwerowa (dostawca Vault)
+depend: [Vault]
+softdepend: [Essentials]
+
+commands:
+  kasa:
+    description: Stan konta
+    usage: /kasa [gracz]
+    aliases: [saldo, money, bal, balance]
+  przelej:
+    description: Przelew do gracza
+    usage: /przelej <gracz> <kwota>
+    aliases: [pay]
+  bogacze:
+    description: Top 10 najbogatszych
+    usage: /bogacze
+    aliases: [baltop, topkasa]
+  ekonomia:
+    description: Zarzadzanie pieniedzmi
+    usage: /ekonomia <daj|zabierz|ustaw> <gracz> <kwota>
+    aliases: [eco]
+    permission: ekonomia.admin
+
+permissions:
+  ekonomia.admin:
+    default: op
