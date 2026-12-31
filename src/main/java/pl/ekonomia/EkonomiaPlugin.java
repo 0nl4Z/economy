@@ -15,10 +15,22 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class EkonomiaPlugin extends JavaPlugin implements Listener {
     private Bank bank;
+    private volatile Webhook webhook;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        String url = getConfig().getString("webhook.url", "").trim();
+        if (url.startsWith("https://")) {
+            try {
+                webhook = new Webhook(url, getLogger());
+                webhook.dodaj("Ekonomia włączona.");
+            } catch (IllegalArgumentException e) {
+                getLogger().warning("Zły adres webhooka w config.yml, logi na Discorda wyłączone.");
+            }
+        } else if (!url.isEmpty()) {
+            getLogger().warning("Adres webhooka musi zaczynać się od https://");
+        }
         bank = new Bank(this);
         if (!VaultDostawca.zarejestruj(this, bank)) {
             getLogger().severe("Nie znaleziono API Vault!");
@@ -33,6 +45,22 @@ public final class EkonomiaPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (bank != null) bank.zapisz();
+        if (webhook != null) {
+            webhook.dodaj("Ekonomia wyłączona.");
+            webhook.zamknij();
+            webhook = null;
+        }
+    }
+
+    /** Wpis do logow na Discordzie (nic nie robi, gdy webhook nie jest ustawiony). */
+    void log(String tekst) {
+        Webhook w = webhook;
+        if (w != null) w.dodaj(tekst);
+    }
+
+    String nick(java.util.UUID id) {
+        String n = Bukkit.getOfflinePlayer(id).getName();
+        return n != null ? n : id.toString();
     }
 
     @EventHandler
@@ -73,6 +101,9 @@ public final class EkonomiaPlugin extends JavaPlugin implements Listener {
                 } else {
                     napisz(p, "Przelano " + kwota(ile) + " do " + cel.getName() + ".");
                     napisz(cel, p.getName() + " przelał Ci " + kwota(ile) + ".");
+                    log("PRZELEW " + p.getName() + " -> " + cel.getName() + ": " + kwota(ile)
+                            + " (salda: " + kwota(bank.saldo(p.getUniqueId())) + " / "
+                            + kwota(bank.saldo(cel.getUniqueId())) + ")");
                 }
             }
             case "bogacze" -> {
@@ -96,6 +127,8 @@ public final class EkonomiaPlugin extends JavaPlugin implements Listener {
                     case "ustaw" -> bank.ustaw(cel.getUniqueId(), ile);
                     default -> false;
                 };
+                if (ok) log("ADMIN " + nadawca.getName() + ": " + args[0].toLowerCase() + " " + args[1] + " "
+                        + kwota(ile) + " (saldo: " + kwota(bank.saldo(cel.getUniqueId())) + ")");
                 napisz(nadawca, (ok ? "Gotowe. " : "Nie udało się. ") + "Kasa " + args[1] + ": "
                         + kwota(bank.saldo(cel.getUniqueId())));
             }

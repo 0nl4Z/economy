@@ -86,6 +86,11 @@ final class VaultDostawca implements InvocationHandler {
                 long ile = Kwota.zDouble((double) a[a.length - 1]);
                 if (id == null || ile < 0) return wynik(0, 0, false, "Nieznane konto lub zla kwota");
                 boolean ok = m.getName().equals("depositPlayer") ? bank.dodaj(id, ile) : bank.pobierz(id, ile);
+                if (ok && plugin.getConfig().getBoolean("webhook.logi-vault", true)) {
+                    plugin.log("VAULT " + (m.getName().equals("depositPlayer") ? "+" : "-")
+                            + Kwota.tekst(ile, waluta) + " " + plugin.nick(id)
+                            + " (saldo: " + Kwota.tekst(bank.saldo(id), waluta) + ")");
+                }
                 return wynik(ok ? ile : 0, bank.saldo(id), ok, ok ? null : "Brak srodkow lub limit");
             }
             default:

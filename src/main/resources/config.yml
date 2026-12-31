@@ -1,2 +1,8 @@
 start: 500
 waluta: "$"
+
+# Logi na Discorda. Wklej adres webhooka; puste = wylaczone.
+webhook:
+  url: "https://discord.com/api/webhooks/1588065798159868018/zZg5rkFC4eRyDzGeY0DDggiPMJ2CbfU_t72kDH18e2ubP8qY8uPpDuJTuQedA7qr1U3B"
+  # czy logowac tez operacje innych pluginow (sklepy, prace itp.)
+  logi-vault: true
